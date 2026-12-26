@@ -50,3 +50,18 @@ test("kaart toont uitleg zonder sensor en herstelt zodra die er is", () => {
   card.hass = hassWith("sensor.next_homey_process_schema");
   assert.match(card._body.innerHTML, /42/);
 });
+
+test("ventilator staat in Hz met het toerental erbij, en leeg zonder meting", () => {
+  const draw = (fan) => {
+    const hass = hassWith("sensor.next_homey_process_schema");
+    hass.states["sensor.next_homey_process_schema"].attributes.values.fan = fan;
+    const card = new Card();
+    card.setConfig({});
+    card.hass = hass;
+    return card._body.innerHTML;
+  };
+  assert.match(draw(34), /ventilator 34 Hz/);
+  assert.match(draw(34), />510 rpm</);
+  assert.match(draw(0), />0 rpm</);
+  assert.doesNotMatch(draw(null), /rpm/);
+});
